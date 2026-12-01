@@ -109,6 +109,8 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--stamp);outline-offs
 .game{display:grid;gap:2.4cqw;min-width:0}
 .vid{aspect-ratio:16/9;max-width:100%;border:.7cqw solid var(--ink);position:relative;overflow:hidden;background:var(--ink)}
 .vid video,.vid img{width:100%;height:100%;object-fit:cover;display:block}
+.vid.still{aspect-ratio:auto}
+.vid.still img{height:auto}
 .vid .ph{background:repeating-linear-gradient(-45deg,var(--paper) 0 2cqw,#EFF0EB 2cqw 4cqw)}
 .no{position:absolute;left:0;top:0;z-index:1;background:var(--ink);color:var(--paper);font-family:var(--f-mono);font-weight:700;font-size:3cqw;padding:.6cqw 2cqw}
 .grow{display:flex;justify-content:space-between;align-items:baseline;gap:3cqw;min-width:0}
@@ -200,14 +202,14 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--stamp);outline-offs
    MAP_IMG: 오시는 길 이미지 / video: 짧은 mp4 / thumb: 영상 썸네일(영상 없으면 이 이미지만 표시) */
 const MAP_IMG = "";  // 예: "assets/map.jpg"
 const GAMES = [
-  {title:"Chaser Run & Smash", team:"Build & Run", video:"", thumb:""},  // 예: video:"assets/game01.mp4", thumb:"assets/game01.jpg"
-  {title:"JACK IS BACK", team:"콩나물", video:"", thumb:""},
-  {title:"꼬치왔치", team:"노릇노릇스튜디오", video:"", thumb:""},
-  {title:"Oh My 갓", team:"파궐", video:"", thumb:""},
-  {title:"ModularSmith", team:"임시방편", video:"", thumb:""},
-  {title:"모구 is Mining", team:"까B", video:"", thumb:""},
-  {title:"Monster Munch", team:"바이트", video:"", thumb:""},
-  {title:"꽁꽁어드벤쳐", team:"꽁꽁크루", video:"", thumb:""}
+  {title:"Chaser Run & Smash", team:"Build & Run", video:"", thumb:"assets/game01.jpg"},  // 예: video:"assets/game01.mp4", thumb:"assets/game01.jpg"
+  {title:"JACK IS BACK", team:"콩나물", video:"", thumb:"assets/game02.jpg"},
+  {title:"꼬치왔치", team:"노릇노릇스튜디오", video:"", thumb:"assets/game03.jpg"},
+  {title:"파궐", team:"Oh My 갓", video:"", thumb:"assets/game04.jpg"},
+  {title:"ModularSmith", team:"임시방편", video:"", thumb:"assets/game05.jpg"},
+  {title:"모구 is Mining", team:"까B", video:"", thumb:"assets/game06.jpg"},
+  {title:"Monster Munch", team:"바이트", video:"", thumb:"assets/game07.jpg"},
+  {title:"꽁꽁어드벤쳐", team:"꽁꽁크루", video:"", thumb:"assets/game08.jpg"}
 ];
 const QUEST = [
   {step:"신기숙사에 붙어 있는 VS관으로 입장", hint:"기숙사 말고, 바로 붙어 있는 그 건물"},
@@ -227,9 +229,9 @@ document.getElementById('mapimg').innerHTML = MAP_IMG
 document.getElementById('glist').innerHTML = GAMES.map((g,i)=>{
   const m = g.video
     ? `<video src="${esc(g.video)}" ${g.thumb?`poster="${esc(g.thumb)}"`:''} muted loop playsinline controls preload="metadata"></video>`
-    : g.thumb ? `<img src="${esc(g.thumb)}" alt="${esc(g.title)} 화면">`
+    : g.thumb ? `<img src="${esc(g.thumb)}" alt="${esc(g.title)} 대표 이미지" loading="lazy">`
     : `<div class="ph">플레이 영상<br>렌더링 중…</div>`;
-  return `<article class="game"><div class="vid"><span class="no">#${String(i+1).padStart(2,'0')}</span>${m}</div>
+  return `<article class="game"><div class="vid${!g.video&&g.thumb?' still':''}"><span class="no">#${String(i+1).padStart(2,'0')}</span>${m}</div>
     <div class="grow"><h3>${esc(g.title)}</h3><span class="team">${esc(g.team)}</span></div></article>`;
 }).join('');
 
