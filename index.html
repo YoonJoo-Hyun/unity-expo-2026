@@ -7,6 +7,16 @@
 <meta name="theme-color" content="#FFFFFF">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="유니티 실습 과제전 2026 · 12.17–12.18 · VS관 209호">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://yoonjoo-hyun.github.io/unity-expo-2026/">
+<meta property="og:title" content="널(NULL) · 유니티 실습 과제전 2026">
+<meta property="og:description" content="게임 8개 만드느라 잠도 못 샀어. 12.17(목)–12.18(금) 목원대 VS관 209호, 구경 무료.">
+<meta property="og:image" content="https://yoonjoo-hyun.github.io/unity-expo-2026/assets/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://yoonjoo-hyun.github.io/unity-expo-2026/assets/og.jpg">
 <title>널(NULL) · 유니티 실습 과제전 2026</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;600&family=JetBrains+Mono:wght@400;700&display=swap">
@@ -74,6 +84,28 @@ hr{border:0;border-top:.7cqw dashed var(--rule);margin:0;width:100%}
 .steps .box{width:7.5cqw;height:7.5cqw;border:.7cqw solid var(--ink);display:grid;place-items:center;font-family:var(--f-mono);font-weight:700;font-size:4cqw}
 .reward{margin-top:5cqw;border:.6cqw dashed var(--ink);padding:2.6cqw 3.5cqw;font-size:3.6cqw;line-height:1.45}
 
+.vote h2{font-family:var(--f-display);font-weight:400;font-size:10cqw;line-height:1.1;margin:1.5cqw 0 1.5cqw;text-wrap:balance}
+.vote .lead{margin:0 0 5cqw;font-size:3.6cqw;color:var(--faint)}
+.vote fieldset{border:0;margin:0 0 5cqw;padding:0;min-width:0}
+.vote legend{font-weight:700;font-size:4.2cqw;margin-bottom:2.4cqw;padding:0}
+.vote legend small{display:block;font-weight:400;font-size:3.3cqw;color:var(--faint);margin-top:.6cqw}
+.opts{display:grid;gap:1.6cqw}
+.opt{display:grid;grid-template-columns:6.5cqw 1fr auto;gap:3cqw;align-items:center;border:.4cqw solid var(--rule);padding:2.4cqw 3cqw;cursor:pointer}
+.opt input{position:absolute;opacity:0;pointer-events:none}
+.opt .box{width:6.5cqw;height:6.5cqw;border:.6cqw solid var(--ink);display:grid;place-items:center;font-family:var(--f-mono);font-weight:700;font-size:3.6cqw}
+.opt .nm{font-weight:700;font-size:4cqw;min-width:0;overflow-wrap:anywhere}
+.opt .tm{font-family:var(--f-mono);font-size:3cqw;color:var(--faint);white-space:nowrap}
+.opt:has(input:checked){background:var(--mark);border-color:var(--ink)}
+.opt:has(input:checked) .box{background:var(--ink);color:var(--paper)}
+.opt:has(input:focus-visible){outline:3px solid var(--stamp);outline-offset:2px}
+.vote textarea{width:100%;box-sizing:border-box;min-height:22cqw;border:.6cqw solid var(--ink);background:var(--paper);color:var(--ink);font:inherit;font-size:4cqw;padding:2.6cqw 3cqw;resize:vertical}
+.vote .cnt{font-family:var(--f-mono);font-size:3cqw;color:var(--faint);text-align:right;margin-top:1cqw}
+.vote button[type=submit]{width:100%;border:.7cqw solid var(--ink);background:var(--ink);color:var(--paper);font:inherit;font-weight:700;font-size:4.4cqw;padding:3.4cqw;cursor:pointer}
+.vote button[disabled]{background:transparent;color:var(--faint);border-style:dashed;cursor:not-allowed}
+.vote .msg{margin-top:3cqw;font-size:3.6cqw;line-height:1.5;color:var(--faint)}
+.vote .done{border:.6cqw dashed var(--ink);background:var(--mark);padding:4cqw;font-size:4cqw;line-height:1.5;font-weight:600}
+.vote .done b{display:block;font-family:var(--f-display);font-weight:400;font-size:7cqw;margin-bottom:1cqw}
+.tovote{display:block;margin-top:7cqw;text-align:center;text-decoration:none;color:var(--ink);border:.7cqw solid var(--ink);padding:3cqw;font-weight:700;font-size:4cqw;background:var(--mark)}
 .foot .barcode{height:11cqw;margin:0 auto 2.4cqw;width:62cqw;
   background:repeating-linear-gradient(90deg,var(--ink) 0 .5cqw,transparent .5cqw 1cqw,var(--ink) 1cqw 1.25cqw,transparent 1.25cqw 2.25cqw,var(--ink) 2.25cqw 3cqw,transparent 3cqw 3.5cqw)}
 .foot p{margin:0;font-family:var(--f-mono);font-size:3cqw;color:var(--faint);line-height:1.5}
@@ -188,6 +220,29 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--stamp);outline-offs
     <h2>출시 전입니다.<br>아마 터집니다.</h2>
     <p class="lead">나머지는 209호에서 직접 플레이해 보세요.</p>
     <div class="glist" id="glist"></div>
+    <a class="tovote" href="#vote">제일 정상 작동한 게임에 투표하기</a>
+  </section>
+
+  <hr>
+
+  <section class="vote" id="vote">
+    <div class="eyebrow">영수증 뒷면 · 고객 만족도 조사</div>
+    <h2>어떤 게임이<br>제일 응답했어?</h2>
+    <p class="lead">플레이해 본 게임 중 하나를 골라 주세요. 1인 1표, 결과는 개발자들의 수면에 반영됩니다.</p>
+    <form id="voteForm" novalidate>
+      <fieldset>
+        <legend>가장 정상 작동한 게임<small>하나만 고를 수 있어요</small></legend>
+        <div class="opts" id="voteOpts"></div>
+      </fieldset>
+      <fieldset>
+        <legend><label for="voteMsg">개발자에게 한마디 (선택)</label><small>기억에 남는 버그, 응원, 아무 말 대잔치</small></legend>
+        <textarea id="voteMsg" name="msg" maxlength="150" placeholder="예: 꼬치왔치 꼬치가 하늘로 날아감. 기능인가요?"></textarea>
+        <div class="cnt"><span id="voteCnt">0</span> / 150</div>
+      </fieldset>
+      <button type="submit" id="voteBtn">제출 (환불 불가)</button>
+      <p class="msg" id="voteNote"></p>
+    </form>
+    <div class="done" id="voteDone" hidden><b>접수 완료</b>소중한 한 표 감사합니다. 개발자들이 드디어 잠을 잘 수 있겠네요.</div>
   </section>
 
   <section class="foot center">
@@ -253,6 +308,40 @@ stepsEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)re
   try{localStorage.setItem('quest',JSON.stringify(done))}catch(e){}
   render();});
 render();
+
+/* ===== 투표 설정 =====
+   구글 폼의 '미리 채워진 링크'에서 값을 옮겨 적으면 투표가 켜집니다.
+   action: https://docs.google.com/forms/d/e/폼ID/formResponse
+   game / msg: entry.숫자  (게임 질문 / 한마디 질문) */
+const VOTE = { action: "", game: "", msg: "" };
+(function(){
+  const form=document.getElementById('voteForm'), opts=document.getElementById('voteOpts');
+  const btn=document.getElementById('voteBtn'), note=document.getElementById('voteNote');
+  const msg=document.getElementById('voteMsg'), cnt=document.getElementById('voteCnt');
+  const done=document.getElementById('voteDone');
+  opts.innerHTML=GAMES.map((g,i)=>`<label class="opt" for="v${i}"><input type="radio" name="game" id="v${i}" value="${esc(g.title)}"><span class="box">${String(i+1).padStart(2,'0')}</span><span class="nm">${esc(g.title)}</span><span class="tm">${esc(g.team)}</span></label>`).join('');
+  msg.addEventListener('input',()=>{cnt.textContent=msg.value.length});
+  let voted=false; try{voted=localStorage.getItem('voted')==='1'}catch(e){}
+  if(voted){form.hidden=true;done.hidden=false;return}
+  const ready=!!(VOTE.action&&VOTE.game);
+  if(!ready){btn.disabled=true;btn.textContent='투표 준비 중';note.textContent='전시 기간(12.17–12.18)에 투표가 열립니다.';}
+  form.addEventListener('submit',async e=>{
+    e.preventDefault(); if(!ready) return;
+    const pick=form.querySelector('input[name=game]:checked');
+    if(!pick){note.textContent='게임을 하나 골라 주세요.';opts.querySelector('input').focus();return}
+    btn.disabled=true;btn.textContent='전송 중…';note.textContent='';
+    const body=new URLSearchParams(); body.append(VOTE.game,pick.value);
+    if(VOTE.msg&&msg.value.trim()) body.append(VOTE.msg,msg.value.trim());
+    try{
+      await fetch(VOTE.action,{method:'POST',mode:'no-cors',body});
+      try{localStorage.setItem('voted','1')}catch(_){}
+      form.hidden=true;done.hidden=false;done.scrollIntoView({block:'center'});
+    }catch(err){
+      btn.disabled=false;btn.textContent='제출 (환불 불가)';
+      note.textContent='전송하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.';
+    }
+  });
+})();
 </script>
 
 </body>
