@@ -220,18 +220,18 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--stamp);outline-offs
     <h2>출시 전입니다.<br>아마 터집니다.</h2>
     <p class="lead">나머지는 209호에서 직접 플레이해 보세요.</p>
     <div class="glist" id="glist"></div>
-    <a class="tovote" href="#vote">제일 정상 작동한 게임에 투표하기</a>
+    <a class="tovote" href="#vote">가장 재미있었던 게임에 투표하기</a>
   </section>
 
   <hr>
 
   <section class="vote" id="vote">
     <div class="eyebrow">영수증 뒷면 · 고객 만족도 조사</div>
-    <h2>어떤 게임이<br>제일 응답했어?</h2>
+    <h2>어떤 게임이<br>제일 재밌었어?</h2>
     <p class="lead">플레이해 본 게임 중 하나를 골라 주세요. 1인 1표, 결과는 개발자들의 수면에 반영됩니다.</p>
     <form id="voteForm" novalidate>
       <fieldset>
-        <legend>가장 정상 작동한 게임<small>하나만 고를 수 있어요</small></legend>
+        <legend>가장 재미있었던 게임<small>하나만 고를 수 있어요</small></legend>
         <div class="opts" id="voteOpts"></div>
       </fieldset>
       <fieldset>
@@ -313,7 +313,7 @@ render();
    구글 폼의 '미리 채워진 링크'에서 값을 옮겨 적으면 투표가 켜집니다.
    action: https://docs.google.com/forms/d/e/폼ID/formResponse
    game / msg: entry.숫자  (게임 질문 / 한마디 질문) */
-const VOTE = { action: "", game: "", msg: "" };
+const VOTE = { action: "https://docs.google.com/forms/d/e/1FAIpQLSfDkFzfFVF8Wi0yJaJ3zJCaF8i8g2kA9sMszKqY4hsvkcKCpA/formResponse", game: "entry.744822808", msg: "entry.574054816" };
 (function(){
   const form=document.getElementById('voteForm'), opts=document.getElementById('voteOpts');
   const btn=document.getElementById('voteBtn'), note=document.getElementById('voteNote');
