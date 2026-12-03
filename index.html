@@ -17,6 +17,14 @@
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://yoonjoo-hyun.github.io/unity-expo-2026/assets/og.jpg">
+<script>
+/* 삼성 인터넷 다크 모드 대응: 브라우저가 강제로 어둡게 바꾼 화면을 다시 뒤집어 흰 영수증으로 되돌림 */
+try{if(/SamsungBrowser/i.test(navigator.userAgent)&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches){document.documentElement.classList.add('sdark')}}catch(e){}
+</script>
+<style>
+html.sdark body{filter:invert(1) hue-rotate(180deg)}
+html.sdark body img,html.sdark body video,html.sdark body iframe{filter:invert(1) hue-rotate(180deg)}
+</style>
 <title>널(NULL) · 유니티 실습 과제전 2026</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;600&family=JetBrains+Mono:wght@400;700&display=swap">
