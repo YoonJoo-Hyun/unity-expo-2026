@@ -150,7 +150,8 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--stamp);outline-offs
 .team{font-family:var(--f-mono);font-size:3.4cqw;color:var(--faint);white-space:nowrap}
 @media (prefers-reduced-motion:reduce){.bar span{transition:none}}
 /* 다크 모드 강제 변환 방지: 페이지를 반전된 색으로 만들고 화면 전체를 다시 뒤집어 흰 영수증으로 보이게 함 */
-html{filter:invert(1);background:#000000}
+html{background:#FFFFFF}
+body{filter:invert(1);min-height:100vh}
 img,video,iframe{filter:invert(1)}
 </style>
 </head>
