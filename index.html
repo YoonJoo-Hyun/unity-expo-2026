@@ -17,29 +17,21 @@
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://yoonjoo-hyun.github.io/unity-expo-2026/assets/og.jpg">
-<script>
-/* 삼성 인터넷 다크 모드 대응: 브라우저가 강제로 어둡게 바꾼 화면을 다시 뒤집어 흰 영수증으로 되돌림 */
-try{if(/SamsungBrowser/i.test(navigator.userAgent)&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches){document.documentElement.classList.add('sdark')}}catch(e){}
-</script>
-<style>
-html.sdark body{filter:invert(1) hue-rotate(180deg)}
-html.sdark body img,html.sdark body video,html.sdark body iframe{filter:invert(1) hue-rotate(180deg)}
-</style>
 <title>널(NULL) · 유니티 실습 과제전 2026</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;600&family=JetBrains+Mono:wght@400;700&display=swap">
 <style>
 /* Layout: 현수막과 같은 영수증 한 장을 폰 폭에 맞춰 세로로 이어 붙임 — 헤더·항목·합계 → 일시·장소 → 퀘스트(지도+체크) → 게임 8종. cqw 단위로 현수막 비율 그대로 */
 :root{
-  --paper:#FBFBF7; --ground:#FFFFFF; --ink:#20232A; --faint:#6E737A;
-  --rule:#BFC2BF; --stamp:#D93A2B; --mark:#FFE14D;
+  --paper:#040408; --ground:#000000; --ink:#DFDCD5; --faint:#918C85;
+  --rule:#403D40; --stamp:#26C5D4; --mark:#001EB2;
   --f-display:"Black Han Sans","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
   --f-body:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
   --f-mono:"JetBrains Mono","IBM Plex Sans KR",ui-monospace,monospace;
   color-scheme:only light;
 }
 *{box-sizing:border-box}
-html{background:#FFFFFF}
+html{background:#000000}
 html{-webkit-text-size-adjust:100%}
 img{max-width:100%}
 body{background:var(--ground);color:var(--ink);font-family:var(--f-body);margin:0;
@@ -48,7 +40,7 @@ body{background:var(--ground);color:var(--ink);font-family:var(--f-body);margin:
 .wrap{width:min(100%,520px);margin:0 auto;container-type:inline-size}
 .banner{max-width:100%;gap:7cqw;background:var(--paper);position:relative;
   padding:9cqw 7.5cqw 8cqw;display:flex;flex-direction:column;justify-content:space-between;
-  box-shadow:0 2px 0 var(--rule),0 30px 60px -30px rgba(32,35,42,.5)}
+  box-shadow:0 2px 0 var(--rule),0 30px 60px -30px rgba(223,220,213,.5)}
 .banner::after{content:"";position:absolute;left:0;right:0;bottom:-2.6cqw;height:2.6cqw;
   background:linear-gradient(-45deg,transparent 1.8cqw,var(--paper) 0) 0 0/3.6cqw 2.6cqw,linear-gradient(45deg,transparent 1.8cqw,var(--paper) 0) 0 0/3.6cqw 2.6cqw}
 .mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
@@ -82,9 +74,9 @@ hr{border:0;border-top:.7cqw dashed var(--rule);margin:0;width:100%}
 
 .quest h2{font-family:var(--f-display);font-weight:400;font-size:10cqw;line-height:1.1;margin:1.5cqw 0 5cqw}
 .qrbox{display:grid;grid-template-columns:44cqw 1fr;gap:5cqw;align-items:center}
-.qr{border:.9cqw solid var(--ink);padding:3cqw;background:#FFFFFF;position:relative}
+.qr{border:.9cqw solid var(--ink);padding:3cqw;background:#000000;position:relative}
 .qr svg{display:block;width:100%;height:auto}
-.qr::before{content:"SCAN";position:absolute;top:-3.6cqw;left:2cqw;background:var(--stamp);color:#FFFFFF;font-family:var(--f-mono);font-weight:700;font-size:2.8cqw;padding:.6cqw 2cqw;letter-spacing:.1em}
+.qr::before{content:"SCAN";position:absolute;top:-3.6cqw;left:2cqw;background:var(--stamp);color:#000000;font-family:var(--f-mono);font-weight:700;font-size:2.8cqw;padding:.6cqw 2cqw;letter-spacing:.1em}
 .qrtext{font-size:4.1cqw;line-height:1.5;font-weight:600}
 .qrtext span{display:block;font-weight:400;color:var(--faint);font-size:3.4cqw;margin-top:1.6cqw}
 .steps{list-style:none;margin:6cqw 0 0;padding:0;display:grid;gap:3cqw}
@@ -122,16 +114,16 @@ hr{border:0;border-top:.7cqw dashed var(--rule);margin:0;width:100%}
 .nav a{display:block;text-align:center;text-decoration:none;color:var(--ink);border:.7cqw solid var(--ink);padding:3cqw 1cqw;font-weight:600;font-size:4cqw}
 .nav a:first-child{background:var(--ink);color:var(--paper)}
 a:focus-visible,button:focus-visible{outline:3px solid var(--stamp);outline-offset:2px}
-.map{border:.7cqw solid var(--ink);aspect-ratio:4/3;max-width:100%;overflow:hidden;background:#EFF0EB}
+.map{border:.7cqw solid var(--ink);aspect-ratio:4/3;max-width:100%;overflow:hidden;background:#100F14}
 .map iframe{width:100%;height:100%;border:0;display:block}
 .addr{display:flex;justify-content:space-between;align-items:center;gap:3cqw;margin:3cqw 0 2.4cqw;font-size:3.8cqw;font-weight:600;line-height:1.4}
 .addr button{flex:none;font:inherit;font-size:3.2cqw;font-family:var(--f-mono);background:transparent;color:var(--ink);border:.5cqw solid var(--ink);padding:1.2cqw 2.4cqw;cursor:pointer}
 .maplinks{display:grid;grid-template-columns:1fr 1fr;gap:2.4cqw;margin-bottom:5cqw}
 .maplinks a{display:block;text-align:center;text-decoration:none;font-weight:700;font-size:3.8cqw;padding:3cqw 1cqw;border:.7cqw solid var(--ink);color:var(--ink)}
-.maplinks a.nv{background:#03C75A;color:#FFFFFF}
-.maplinks a.kk{background:#FEE500;color:#191919}
+.maplinks a.nv{background:#FC38A5;color:#000000}
+.maplinks a.kk{background:#011AFF;color:#E6E6E6}
 .mapimg{border:.7cqw solid var(--ink);aspect-ratio:4/3;max-width:100%;position:relative;overflow:hidden;margin-bottom:5cqw;
-  background:repeating-linear-gradient(-45deg,var(--paper) 0 2cqw,#EFF0EB 2cqw 4cqw)}
+  background:repeating-linear-gradient(-45deg,var(--paper) 0 2cqw,#100F14 2cqw 4cqw)}
 .mapimg img{width:100%;height:100%;object-fit:cover;display:block}
 .ph{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-family:var(--f-mono);font-size:3.2cqw;color:var(--faint);padding:3cqw;line-height:1.5}
 .steps li{display:block}
@@ -151,12 +143,15 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--stamp);outline-offs
 .vid video,.vid img{width:100%;height:100%;object-fit:cover;display:block}
 .vid.still{aspect-ratio:auto}
 .vid.still img{height:auto}
-.vid .ph{background:repeating-linear-gradient(-45deg,var(--paper) 0 2cqw,#EFF0EB 2cqw 4cqw)}
+.vid .ph{background:repeating-linear-gradient(-45deg,var(--paper) 0 2cqw,#100F14 2cqw 4cqw)}
 .no{position:absolute;left:0;top:0;z-index:1;background:var(--ink);color:var(--paper);font-family:var(--f-mono);font-weight:700;font-size:3cqw;padding:.6cqw 2cqw}
 .grow{display:flex;justify-content:space-between;align-items:baseline;gap:3cqw;min-width:0}
 .game h3{font-family:var(--f-display);font-weight:400;font-size:6.4cqw;line-height:1.2;margin:0;min-width:0;overflow-wrap:anywhere}
 .team{font-family:var(--f-mono);font-size:3.4cqw;color:var(--faint);white-space:nowrap}
 @media (prefers-reduced-motion:reduce){.bar span{transition:none}}
+/* 다크 모드 강제 변환 방지: 페이지를 반전된 색으로 만들고 화면 전체를 다시 뒤집어 흰 영수증으로 보이게 함 */
+html{filter:invert(1);background:#000000}
+img,video,iframe{filter:invert(1)}
 </style>
 </head>
 <body>
@@ -350,6 +345,7 @@ const VOTE = { action: "https://docs.google.com/forms/d/e/1FAIpQLSfDkFzfFVF8Wi0y
     }
   });
 })();
+
 </script>
 
 </body>
