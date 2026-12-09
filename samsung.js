@@ -19,7 +19,9 @@
   var NAVER = 'https://map.naver.com/p/search/' + encodeURIComponent('대전광역시 서구 도안동 1559');
   var KAKAO = 'https://map.kakao.com/link/search/' + encodeURIComponent('대전광역시 서구 도안동 1559');
   var PH = '예: 꼬치왔치 꼬치가 하늘로 날아감. 기능인가요?';
-  var READY = typeof VOTE !== 'undefined' && !!(VOTE.action && VOTE.game);
+  var LINKED = typeof VOTE !== 'undefined' && !!(VOTE.action && VOTE.game);
+  var OPEN_AT = new Date(typeof VOTE_OPEN !== 'undefined' ? VOTE_OPEN : '2026-12-17T15:00:00+09:00').getTime();
+  var READY = LINKED && Date.now() >= OPEN_AT;
 
   /* ---------- 화면 준비 ---------- */
   document.documentElement.classList.add('cvmode');
@@ -47,7 +49,8 @@
   var S = { quest: [], pick: -1, msg: '', focus: false, voted: false, sending: false, note: '', copied: false };
   try { S.quest = JSON.parse(localStorage.getItem('quest') || '[]').filter(function (n) { return n < QUEST.length; }); } catch (e) {}
   try { S.voted = localStorage.getItem('voted') === '1'; } catch (e) {}
-  if (!READY) S.note = '전시 기간(12.17–12.18)에 투표가 열립니다.';
+  function lockNote() { return LINKED ? '전시가 시작되면 투표 버튼이 열립니다. 미리 게임을 골라 둬도 돼요.' : '전시 기간(12.17–12.18)에 투표가 열립니다.'; }
+  if (!READY) S.note = lockNote();
 
   var IM = GAMES.map(function (g) {
     if (!g.thumb) return null;
@@ -455,7 +458,7 @@
       y += 5 * u;
       (function () {
         var bh = 4.4 * u * 1.5 + 8.2 * u;
-        var label = !READY ? '투표 준비 중' : (S.sending ? '전송 중…' : '제출 (환불 불가)');
+        var label = !READY ? '투표는 12.17(목) 15:00부터' : (S.sending ? '전송 중…' : '제출 (환불 불가)');
         if (!READY) button(CX, y, CW, bh, label, null, C.faint, 4.4 * u, 700, null, true);
         else button(CX, y, CW, bh, label, C.ink, C.paper, 4.4 * u, 700, submit);
         y += bh;
@@ -567,6 +570,7 @@
     relayout();
   }
   function submit() {
+    if (!READY && LINKED && Date.now() >= OPEN_AT) { READY = true; S.note = ''; }
     if (!READY || S.sending) return;
     if (S.pick < 0) { S.note = '게임을 하나 골라 주세요.'; relayout(); return; }
     S.sending = true; S.note = ''; relayout();
@@ -601,6 +605,11 @@
 
   lastW = document.documentElement.clientWidth || window.innerWidth;
   relayout();
+  if (!READY && LINKED) {
+    var gateT = setInterval(function () {
+      if (Date.now() >= OPEN_AT) { READY = true; if (S.note === lockNote()) S.note = ''; clearInterval(gateT); relayout(); }
+    }, 15000);
+  }
   if (/[?&]cvdebug=1/.test(q)) window.__cv = { S: S, hits: function () { return hits; }, anchors: function () { return anchors; } };
 
   /* 글꼴: 화면에 쓰는 글자로 필요한 글꼴 조각을 받아 온 뒤 다시 그림 */

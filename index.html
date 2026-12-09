@@ -313,6 +313,8 @@ render();
    구글 폼의 '미리 채워진 링크'에서 값을 옮겨 적으면 투표가 켜집니다.
    action: https://docs.google.com/forms/d/e/폼ID/formResponse
    game / msg: entry.숫자  (게임 질문 / 한마디 질문) */
+/* 투표 시작 시각 (한국 시간). 이 시각 전에는 제출 버튼이 잠깁니다. */
+const VOTE_OPEN = "2026-12-17T15:00:00+09:00";
 const VOTE = { action: "https://docs.google.com/forms/d/e/1FAIpQLSfDkFzfFVF8Wi0yJaJ3zJCaF8i8g2kA9sMszKqY4hsvkcKCpA/formResponse", game: "entry.744822808", msg: "entry.574054816" };
 (function(){
   const form=document.getElementById('voteForm'), opts=document.getElementById('voteOpts');
@@ -323,10 +325,17 @@ const VOTE = { action: "https://docs.google.com/forms/d/e/1FAIpQLSfDkFzfFVF8Wi0y
   msg.addEventListener('input',()=>{cnt.textContent=msg.value.length});
   let voted=false; try{voted=localStorage.getItem('voted')==='1'}catch(e){}
   if(voted){form.hidden=true;done.hidden=false;return}
-  const ready=!!(VOTE.action&&VOTE.game);
-  if(!ready){btn.disabled=true;btn.textContent='투표 준비 중';note.textContent='전시 기간(12.17–12.18)에 투표가 열립니다.';}
+  const linked=!!(VOTE.action&&VOTE.game), openAt=new Date(VOTE_OPEN).getTime();
+  const isOpen=()=>linked&&Date.now()>=openAt;
+  function gate(){
+    if(isOpen()){ if(btn.dataset.locked==='1'){btn.disabled=false;btn.textContent='제출 (환불 불가)';note.textContent='';btn.dataset.locked='';} return true; }
+    btn.disabled=true;btn.dataset.locked='1';btn.textContent='투표는 12.17(목) 15:00부터';
+    note.textContent=linked?'전시가 시작되면 투표 버튼이 열립니다. 미리 게임을 골라 둬도 돼요.':'전시 기간(12.17–12.18)에 투표가 열립니다.';
+    return false;
+  }
+  if(!gate()){ const t=setInterval(()=>{ if(gate()) clearInterval(t); },15000); }
   form.addEventListener('submit',async e=>{
-    e.preventDefault(); if(!ready) return;
+    e.preventDefault(); if(!gate()) return;
     const pick=form.querySelector('input[name=game]:checked');
     if(!pick){note.textContent='게임을 하나 골라 주세요.';opts.querySelector('input').focus();return}
     btn.disabled=true;btn.textContent='전송 중…';note.textContent='';
