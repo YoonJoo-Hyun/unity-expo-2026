@@ -106,6 +106,26 @@ hr{border:0;border-top:.7cqw dashed var(--rule);margin:0;width:100%}
 .vote .done{border:.6cqw dashed var(--ink);background:var(--mark);padding:4cqw;font-size:4cqw;line-height:1.5;font-weight:600}
 .vote .done b{display:block;font-family:var(--f-display);font-weight:400;font-size:7cqw;margin-bottom:1cqw}
 .tovote{display:block;margin-top:7cqw;text-align:center;text-decoration:none;color:var(--ink);border:.7cqw solid var(--ink);padding:3cqw;font-weight:700;font-size:4cqw;background:var(--mark)}
+.shot{display:block;width:100%;padding:0;border:0;margin:0;background:none;cursor:pointer;position:relative;color:inherit;font:inherit;text-align:left}
+.shot img{display:block;width:100%;height:auto}
+.shot:focus-visible{outline:3px solid var(--stamp);outline-offset:3px}
+.playbtn{position:absolute;left:50%;top:50%;width:16cqw;height:16cqw;margin:-8cqw 0 0 -8cqw;border-radius:50%;background:rgba(32,35,42,.82);border:.7cqw solid #FFFFFF;display:grid;place-items:center;transition:transform .15s}
+.playbtn::after{content:"";margin-left:1.4cqw;border-style:solid;border-width:3.4cqw 0 3.4cqw 5.6cqw;border-color:transparent transparent transparent #FFFFFF}
+.shot:hover .playbtn{transform:scale(1.06)}
+.vtag{position:absolute;right:0;bottom:0;font-family:var(--f-mono);font-weight:700;font-size:3cqw;padding:.8cqw 2.2cqw;background:var(--ink);color:var(--paper)}
+.vtag.wait{background:var(--paper);color:var(--faint);border-top:.5cqw solid var(--ink);border-left:.5cqw solid var(--ink)}
+#player{position:fixed;inset:0;z-index:50;background:rgba(10,11,14,.94);display:flex;align-items:center;justify-content:center;
+  padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+#player[hidden]{display:none!important}
+.pl-box{width:min(100%,960px);display:flex;flex-direction:column;gap:12px}
+.pl-head{display:flex;align-items:center;gap:12px;color:#FFFFFF}
+.pl-head b{font-family:var(--f-display);font-weight:400;font-size:22px;line-height:1.2;min-width:0;overflow-wrap:anywhere}
+.pl-head span{font-family:var(--f-mono);font-size:13px;color:#B8BEC8;white-space:nowrap}
+.pl-x{margin-left:auto;flex:none;width:44px;height:44px;border:2px solid #FFFFFF;background:transparent;color:#FFFFFF;font-size:26px;line-height:1;cursor:pointer}
+.pl-x:focus-visible{outline:3px solid var(--mark);outline-offset:2px}
+#plVideo{display:block;width:100%;max-height:calc(100vh - 140px);background:#000000;object-fit:contain}
+.pl-msg{color:#B8BEC8;font-size:14px;text-align:center;min-height:1em;margin:0}
+body.noscroll{overflow:hidden}
 .foot .barcode{height:11cqw;margin:0 auto 2.4cqw;width:62cqw;
   background:repeating-linear-gradient(90deg,var(--ink) 0 .5cqw,transparent .5cqw 1cqw,var(--ink) 1cqw 1.25cqw,transparent 1.25cqw 2.25cqw,var(--ink) 2.25cqw 3cqw,transparent 3cqw 3.5cqw)}
 .foot p{margin:0;font-family:var(--f-mono);font-size:3cqw;color:var(--faint);line-height:1.5}
@@ -252,12 +272,23 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--stamp);outline-offs
 </main>
 </div>
 
+<div id="player" hidden role="dialog" aria-modal="true" aria-labelledby="plTitle">
+  <div class="pl-box">
+    <div class="pl-head"><b id="plTitle"></b><span id="plTeam"></span><button type="button" class="pl-x" id="plClose" aria-label="영상 닫기">×</button></div>
+    <video id="plVideo" controls playsinline preload="none"></video>
+    <p class="pl-msg" id="plMsg"></p>
+  </div>
+</div>
+
 <script>
 /* ===== 내용 수정은 여기서 =====
-   MAP_IMG: 오시는 길 이미지 / video: 짧은 mp4 / thumb: 영상 썸네일(영상 없으면 이 이미지만 표시) */
+   MAP_IMG: 오시는 길 이미지
+   thumb: 게임 대표 이미지 (assets/game01.jpg …)
+   video: 플레이 영상 (assets/video/game01.mp4 …). 비워 두면 '영상 준비 중'으로 표시되고,
+          경로를 적으면 대표 이미지를 눌렀을 때 영상이 화면 가득 재생됩니다. */
 const MAP_IMG = "";  // 예: "assets/map.jpg"
 const GAMES = [
-  {title:"Chaser Run & Smash", team:"Build & Run", video:"", thumb:"assets/game01.jpg"},  // 예: video:"assets/game01.mp4", thumb:"assets/game01.jpg"
+  {title:"Chaser Run & Smash", team:"Build & Run", video:"", thumb:"assets/game01.jpg"},  // 예: video:"assets/video/game01.mp4"
   {title:"JACK IS BACK", team:"콩나물", video:"", thumb:"assets/game02.jpg"},
   {title:"꼬치왔치", team:"노릇노릇스튜디오", video:"", thumb:"assets/game03.jpg"},
   {title:"파궐", team:"Oh My 갓", video:"", thumb:"assets/game04.jpg"},
@@ -282,11 +313,12 @@ document.getElementById('mapimg').innerHTML = MAP_IMG
   : `<div class="ph">오시는 길 이미지<br>준비 중입니다</div>`;
 
 document.getElementById('glist').innerHTML = GAMES.map((g,i)=>{
-  const m = g.video
-    ? `<video src="${esc(g.video)}" ${g.thumb?`poster="${esc(g.thumb)}"`:''} muted loop playsinline controls preload="metadata"></video>`
-    : g.thumb ? `<img src="${esc(g.thumb)}" alt="${esc(g.title)} 대표 이미지" loading="lazy">`
-    : `<div class="ph">플레이 영상<br>렌더링 중…</div>`;
-  return `<article class="game"><div class="vid${!g.video&&g.thumb?' still':''}"><span class="no">#${String(i+1).padStart(2,'0')}</span>${m}</div>
+  const no=String(i+1).padStart(2,'0');
+  const pic = g.thumb ? `<img src="${esc(g.thumb)}" alt="${esc(g.title)} 대표 이미지" loading="lazy">` : `<div class="ph">대표 이미지<br>준비 중</div>`;
+  const shot = g.video
+    ? `<button type="button" class="shot" data-i="${i}" aria-label="${esc(g.title)} 플레이 영상 보기">${pic}<span class="playbtn" aria-hidden="true"></span><span class="vtag">▶ 영상</span></button>`
+    : `<div class="shot">${pic}<span class="vtag wait">영상 준비 중</span></div>`;
+  return `<article class="game"><div class="vid still"><span class="no">#${no}</span>${shot}</div>
     <div class="grow"><h3>${esc(g.title)}</h3><span class="team">${esc(g.team)}</span></div></article>`;
 }).join('');
 
@@ -352,6 +384,29 @@ const VOTE = { action: "https://docs.google.com/forms/d/e/1FAIpQLSfDkFzfFVF8Wi0y
   });
 })();
 
+
+/* ===== 영상 플레이어 ===== */
+(function(){
+  const pl=document.getElementById('player'), v=document.getElementById('plVideo');
+  const tt=document.getElementById('plTitle'), tm=document.getElementById('plTeam'), msg=document.getElementById('plMsg');
+  const x=document.getElementById('plClose'); let back=null;
+  function open(i){
+    const g=GAMES[i]; if(!g||!g.video) return;
+    back=document.activeElement; tt.textContent=g.title; tm.textContent=g.team; msg.textContent='';
+    v.poster=g.thumb||''; v.src=g.video; pl.hidden=false; document.body.classList.add('noscroll');
+    x.focus(); const pr=v.play(); if(pr&&pr.catch) pr.catch(()=>{});
+  }
+  function close(){
+    v.pause(); v.removeAttribute('src'); v.load(); pl.hidden=true; document.body.classList.remove('noscroll');
+    if(back&&back.focus) back.focus();
+  }
+  v.addEventListener('error',()=>{ if(v.getAttribute('src')) msg.textContent='영상을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.'; });
+  document.getElementById('glist').addEventListener('click',e=>{const b=e.target.closest('button.shot'); if(b) open(+b.dataset.i);});
+  x.addEventListener('click',close);
+  pl.addEventListener('click',e=>{ if(e.target===pl) close(); });
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!pl.hidden) close(); });
+  window.openGameVideo=open;
+})();
 </script>
 <script src="samsung.js"></script>
 
