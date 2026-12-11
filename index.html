@@ -31,6 +31,7 @@
   color-scheme:only light;
 }
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html{background:#FFFFFF}
 html{-webkit-text-size-adjust:100%}
 img{max-width:100%}
@@ -114,18 +115,8 @@ hr{border:0;border-top:.7cqw dashed var(--rule);margin:0;width:100%}
 .shot:hover .playbtn{transform:scale(1.06)}
 .vtag{position:absolute;right:0;bottom:0;font-family:var(--f-mono);font-weight:700;font-size:3cqw;padding:.8cqw 2.2cqw;background:var(--ink);color:var(--paper)}
 .vtag.wait{background:var(--paper);color:var(--faint);border-top:.5cqw solid var(--ink);border-left:.5cqw solid var(--ink)}
-#player{position:fixed;inset:0;z-index:50;background:rgba(10,11,14,.94);display:flex;align-items:center;justify-content:center;
-  padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
-#player[hidden]{display:none!important}
-.pl-box{width:min(100%,960px);display:flex;flex-direction:column;gap:12px}
-.pl-head{display:flex;align-items:center;gap:12px;color:#FFFFFF}
-.pl-head b{font-family:var(--f-display);font-weight:400;font-size:22px;line-height:1.2;min-width:0;overflow-wrap:anywhere}
-.pl-head span{font-family:var(--f-mono);font-size:13px;color:#B8BEC8;white-space:nowrap}
-.pl-x{margin-left:auto;flex:none;width:44px;height:44px;border:2px solid #FFFFFF;background:transparent;color:#FFFFFF;font-size:26px;line-height:1;cursor:pointer}
-.pl-x:focus-visible{outline:3px solid var(--mark);outline-offset:2px}
-#plVideo{display:block;width:100%;max-height:calc(100vh - 140px);background:#000000;object-fit:contain}
-.pl-msg{color:#B8BEC8;font-size:14px;text-align:center;min-height:1em;margin:0}
-body.noscroll{overflow:hidden}
+.vid video.inline{display:block;width:100%;background:#000000;object-fit:contain}
+.vid.playing .no{z-index:2}
 .foot .barcode{height:11cqw;margin:0 auto 2.4cqw;width:62cqw;
   background:repeating-linear-gradient(90deg,var(--ink) 0 .5cqw,transparent .5cqw 1cqw,var(--ink) 1cqw 1.25cqw,transparent 1.25cqw 2.25cqw,var(--ink) 2.25cqw 3cqw,transparent 3cqw 3.5cqw)}
 .foot p{margin:0;font-family:var(--f-mono);font-size:3cqw;color:var(--faint);line-height:1.5}
@@ -163,6 +154,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--stamp);outline-offs
 .vid video,.vid img{width:100%;height:100%;object-fit:cover;display:block}
 .vid.still{aspect-ratio:auto}
 .vid.still img{height:auto}
+.vid.still{background:#000000}
 .vid .ph{background:repeating-linear-gradient(-45deg,var(--paper) 0 2cqw,#EFF0EB 2cqw 4cqw)}
 .no{position:absolute;left:0;top:0;z-index:1;background:var(--ink);color:var(--paper);font-family:var(--f-mono);font-weight:700;font-size:3cqw;padding:.6cqw 2cqw}
 .grow{display:flex;justify-content:space-between;align-items:baseline;gap:3cqw;min-width:0}
@@ -270,14 +262,6 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--stamp);outline-offs
     <p>이 페이지도 마감 전날 만들었습니다<br>UNITY-LAB-EXPO-2026</p>
   </section>
 </main>
-</div>
-
-<div id="player" hidden role="dialog" aria-modal="true" aria-labelledby="plTitle">
-  <div class="pl-box">
-    <div class="pl-head"><b id="plTitle"></b><span id="plTeam"></span><button type="button" class="pl-x" id="plClose" aria-label="영상 닫기">×</button></div>
-    <video id="plVideo" controls playsinline preload="none"></video>
-    <p class="pl-msg" id="plMsg"></p>
-  </div>
 </div>
 
 <script>
@@ -395,27 +379,32 @@ const VOTE = { action: "https://docs.google.com/forms/d/e/1FAIpQLSfDkFzfFVF8Wi0y
 })();
 
 
-/* ===== 영상 플레이어 ===== */
+/* ===== 영상: 이미지 자리에서 바로 재생, 멈추거나 끝나면 이미지로 복귀 ===== */
 (function(){
-  const pl=document.getElementById('player'), v=document.getElementById('plVideo');
-  const tt=document.getElementById('plTitle'), tm=document.getElementById('plTeam'), msg=document.getElementById('plMsg');
-  const x=document.getElementById('plClose'); let back=null;
-  function open(i){
-    const g=GAMES[i]; if(!g||!g.ready) return;
-    back=document.activeElement; tt.textContent=g.title; tm.textContent=g.team; msg.textContent='';
-    v.poster=g.thumb||''; v.src=g.video; pl.hidden=false; document.body.classList.add('noscroll');
-    x.focus(); const pr=v.play(); if(pr&&pr.catch) pr.catch(()=>{});
+  let cur=null;
+  function stop(){
+    if(!cur) return; const {box,btn,v}=cur; cur=null;
+    v.pause(); v.removeAttribute('src'); v.load(); v.remove();
+    btn.hidden=false; box.classList.remove('playing'); box.style.minHeight='';
   }
-  function close(){
-    v.pause(); v.removeAttribute('src'); v.load(); pl.hidden=true; document.body.classList.remove('noscroll');
-    if(back&&back.focus) back.focus();
+  function play(btn){
+    const i=+btn.dataset.i, g=GAMES[i]; if(!g||!g.ready) return;
+    stop();
+    const box=btn.parentElement, img=btn.querySelector('img');
+    const h=img?img.getBoundingClientRect().height:box.getBoundingClientRect().width*9/16;
+    const v=document.createElement('video');
+    v.className='inline'; v.src=g.video; v.controls=true; v.playsInline=true; v.setAttribute('playsinline','');
+    v.style.height=Math.round(h)+'px'; v.setAttribute('aria-label',g.title+' 플레이 영상');
+    box.style.minHeight=Math.round(h)+'px'; btn.hidden=true; box.classList.add('playing'); box.appendChild(v);
+    cur={box,btn,v};
+    let started=false;
+    v.addEventListener('playing',()=>{started=true},{once:true});
+    v.addEventListener('pause',()=>{ if(started&&!v.seeking&&cur&&cur.v===v) setTimeout(()=>{ if(cur&&cur.v===v&&v.paused&&!v.seeking) { stop(); btn.focus(); } },250); });
+    v.addEventListener('ended',()=>{ if(cur&&cur.v===v){ stop(); btn.focus(); } });
+    v.addEventListener('error',()=>{ if(cur&&cur.v===v) stop(); });
+    const pr=v.play(); if(pr&&pr.catch) pr.catch(()=>{ v.muted=true; v.play().catch(()=>{}); });
   }
-  v.addEventListener('error',()=>{ if(v.getAttribute('src')) msg.textContent='영상을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.'; });
-  document.getElementById('glist').addEventListener('click',e=>{const b=e.target.closest('button.shot'); if(b) open(+b.dataset.i);});
-  x.addEventListener('click',close);
-  pl.addEventListener('click',e=>{ if(e.target===pl) close(); });
-  document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!pl.hidden) close(); });
-  window.openGameVideo=open;
+  document.getElementById('glist').addEventListener('click',e=>{const b=e.target.closest('button.shot'); if(b) play(b);});
 })();
 </script>
 <script src="samsung.js"></script>

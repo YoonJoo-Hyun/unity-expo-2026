@@ -368,15 +368,19 @@
       var im = IM[i], ok = im && im.complete && im.naturalWidth;
       var ih = ok ? CW * im.naturalHeight / im.naturalWidth : CW * 9 / 16, yy = y;
       op(yy, yy + ih, function () {
-        if (ok) ctx.drawImage(im, CX, yy, CW, ih); else { ctx.fillStyle = C.ph; ctx.fillRect(CX, yy, CW, ih); }
+        var playing = drawInline(i, CX, yy, CW, ih);
+        if (!playing) { if (ok) ctx.drawImage(im, CX, yy, CW, ih); else { ctx.fillStyle = C.ph; ctx.fillRect(CX, yy, CW, ih); } }
         rectStroke(CX, yy, CW, ih, 0.7 * u, C.ink);
         var tag = '#' + String(i + 1).padStart(2, '0'), s = 3 * u;
         var w = tw(tag, s, 'm', 700) + 4 * u, th = s * 1.4 + 1.2 * u;
         ctx.fillStyle = C.ink; ctx.fillRect(CX, yy, w, th);
         T(tag, CX + 2 * u, yy + th / 2, s, 'm', 700, C.paper);
-        var vs = 3 * u, vlab = g.ready ? '▶ 영상' : '영상 준비 중';
+        var vs = 3 * u, vlab = playing ? '■ 누르면 정지' : (g.ready ? '▶ 영상' : '영상 준비 중');
         var vw = tw(vlab, vs, 'm', 700) + 4.4 * u, vh = vs * 1.4 + 1.6 * u;
-        if (g.ready) {
+        if (playing) {
+          ctx.fillStyle = C.ink; ctx.fillRect(CX + CW - vw, yy, vw, vh);
+          T(vlab, CX + CW - vw / 2, yy + vh / 2, vs, 'm', 700, C.paper, 'center');
+        } else if (g.ready) {
           var r = 8 * u, pcx = CX + CW / 2, pcy = yy + ih / 2;
           ctx.fillStyle = 'rgba(32,35,42,0.82)'; ctx.beginPath(); ctx.arc(pcx, pcy, r, 0, Math.PI * 2); ctx.fill();
           ctx.lineWidth = 0.7 * u; ctx.strokeStyle = '#FFFFFF'; ctx.stroke();
@@ -602,95 +606,46 @@
   }
 
 
-  /* ---------- 영상 플레이어 (캔버스) ---------- */
-  var PL = { open: false, i: -1, err: false, raf: 0 };
+  /* ---------- 영상: 이미지 자리에서 바로 재생 (캔버스에 영상 프레임을 그림) ---------- */
+  var PL = { i: -1, started: false, raf: 0 };
   var pv = document.createElement('video');
-  pv.setAttribute('playsinline', ''); pv.playsInline = true; pv.preload = 'none';
+  pv.setAttribute('playsinline', ''); pv.playsInline = true; pv.preload = 'auto';
   pv.style.cssText = 'position:fixed;left:0;top:0;width:2px;height:2px;opacity:0.01;pointer-events:none;z-index:0';
   document.body.appendChild(pv);
-  var pc = document.createElement('canvas');
-  pc.style.cssText = 'position:fixed;left:0;top:0;z-index:60;display:none;-webkit-tap-highlight-color:transparent;touch-action:none';
-  pc.setAttribute('role', 'img');
-  document.body.appendChild(pc);
-  var px = pc.getContext('2d');
-  var plHits = [];
+  function stopPlayer() {
+    if (PL.i < 0) return;
+    PL.i = -1; PL.started = false; cancelAnimationFrame(PL.raf);
+    pv.pause(); pv.removeAttribute('src'); pv.load();
+    relayout();
+  }
   function openPlayer(i) {
     var g = GAMES[i]; if (!g || !g.ready) return;
-    PL.open = true; PL.i = i; PL.err = false;
-    pc.setAttribute('aria-label', g.title + ' 플레이 영상');
-    pv.src = g.video;
-    var pr = pv.play(); if (pr && pr.catch) pr.catch(function () {});
-    pc.style.display = 'block'; document.body.style.overflow = 'hidden';
-    plLoop();
+    if (PL.i === i) { stopPlayer(); return; }
+    stopPlayer();
+    PL.i = i; PL.started = false;
+    pv.muted = false; pv.src = g.video;
+    var pr = pv.play(); if (pr && pr.catch) pr.catch(function () { pv.muted = true; pv.play().catch(function () {}); });
+    tick();
   }
-  function closePlayer() {
-    PL.open = false; cancelAnimationFrame(PL.raf);
-    pv.pause(); pv.removeAttribute('src'); pv.load();
-    pc.style.display = 'none'; document.body.style.overflow = '';
-  }
-  pv.addEventListener('error', function () { if (PL.open && pv.getAttribute('src')) PL.err = true; });
-  function plLoop() {
-    if (!PL.open) return;
-    plDraw();
-    PL.raf = requestAnimationFrame(plLoop);
-  }
-  function plDraw() {
-    var dpr = window.devicePixelRatio || 1, vw = window.innerWidth, vh = window.innerHeight;
-    var pw = Math.round(vw * dpr), ph = Math.round(vh * dpr);
-    if (pc.width !== pw || pc.height !== ph) { pc.width = pw; pc.height = ph; pc.style.width = vw + 'px'; pc.style.height = vh + 'px'; }
-    px.setTransform(dpr, 0, 0, dpr, 0, 0);
-    px.fillStyle = '#0A0B0E'; px.fillRect(0, 0, vw, vh);
-    var g = GAMES[PL.i], pad = 16, bw = Math.min(vw - pad * 2, 960), bx = (vw - bw) / 2;
-    var headH = 44, gap = 12, barH = 6, footH = 40;
-    var maxVH = vh - pad * 2 - headH - gap - gap - barH - footH;
-    var ar = pv.videoWidth && pv.videoHeight ? pv.videoWidth / pv.videoHeight : 16 / 9;
-    var w = bw, h = w / ar; if (h > maxVH) { h = maxVH; w = h * ar; }
-    var total = headH + gap + h + gap + barH + footH, top = Math.max(pad, (vh - total) / 2);
-    plHits = [];
-    // 제목줄
-    px.textBaseline = 'middle'; px.textAlign = 'left';
-    try { px.letterSpacing = '0px'; } catch (e) {}
-    px.font = '400 22px ' + F.d; px.fillStyle = '#FFFFFF';
-    var tW = bw - 44 - 12;
-    px.fillText(g.title, bx, top + headH / 2, tW);
-    px.font = '400 13px ' + F.m; px.fillStyle = '#B8BEC8';
-    var titleW = Math.min(tW, (function () { px.font = '400 22px ' + F.d; var m = px.measureText(g.title).width; px.font = '400 13px ' + F.m; return m; })());
-    if (titleW + 12 + px.measureText(g.team).width < tW) px.fillText(g.team, bx + titleW + 12, top + headH / 2 + 2);
-    var cxp = bx + bw - 44;
-    px.lineWidth = 2; px.strokeStyle = '#FFFFFF'; px.strokeRect(cxp + 1, top + 1, 42, 42);
-    px.beginPath(); px.moveTo(cxp + 14, top + 14); px.lineTo(cxp + 30, top + 30); px.moveTo(cxp + 30, top + 14); px.lineTo(cxp + 14, top + 30); px.stroke();
-    plHits.push({ x: cxp - 6, y: top - 6, w: 56, h: 56, a: closePlayer });
-    // 영상
-    var vx = bx + (bw - w) / 2, vy = top + headH + gap;
-    px.fillStyle = '#000000'; px.fillRect(bx, vy, bw, h);
-    if (pv.readyState >= 2) { try { px.drawImage(pv, vx, vy, w, h); } catch (e) {} }
-    else if (IM[PL.i] && IM[PL.i].naturalWidth) { var iw = IM[PL.i].naturalWidth, ih2 = IM[PL.i].naturalHeight, s2 = Math.min(bw / iw, h / ih2); px.globalAlpha = 0.5; px.drawImage(IM[PL.i], bx + (bw - iw * s2) / 2, vy + (h - ih2 * s2) / 2, iw * s2, ih2 * s2); px.globalAlpha = 1; }
-    var paused = pv.paused || pv.ended;
-    if (paused && !PL.err) {
-      var cx3 = bx + bw / 2, cy3 = vy + h / 2;
-      px.fillStyle = 'rgba(32,35,42,0.82)'; px.beginPath(); px.arc(cx3, cy3, 34, 0, Math.PI * 2); px.fill();
-      px.lineWidth = 3; px.strokeStyle = '#FFFFFF'; px.stroke();
-      px.fillStyle = '#FFFFFF'; px.beginPath(); px.moveTo(cx3 - 9, cy3 - 15); px.lineTo(cx3 + 16, cy3); px.lineTo(cx3 - 9, cy3 + 15); px.closePath(); px.fill();
+  function tick() { if (PL.i < 0) return; schedule(); PL.raf = requestAnimationFrame(tick); }
+  pv.addEventListener('playing', function () { PL.started = true; });
+  pv.addEventListener('ended', stopPlayer);
+  pv.addEventListener('error', function () { if (pv.getAttribute('src')) stopPlayer(); });
+  /* 카드 안에 현재 영상 프레임을 그림 (재생 중인 카드만) */
+  function drawInline(i, x, y, w, h) {
+    if (PL.i !== i) return false;
+    ctx.fillStyle = '#000000'; ctx.fillRect(x, y, w, h);
+    if (pv.readyState >= 2 && pv.videoWidth) {
+      var s = Math.min(w / pv.videoWidth, h / pv.videoHeight), dw = pv.videoWidth * s, dh = pv.videoHeight * s;
+      try { ctx.drawImage(pv, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh); } catch (e) {}
+    } else {
+      T('영상 불러오는 중…', x + w / 2, y + h / 2, 3.6 * u, 'b', 600, '#FFFFFF', 'center');
     }
-    plHits.push({ x: bx, y: vy, w: bw, h: h, a: function () { if (pv.paused || pv.ended) { var r = pv.play(); if (r && r.catch) r.catch(function () {}); } else pv.pause(); } });
-    // 진행 막대
-    var by = vy + h + gap, dur = pv.duration || 0, cur = pv.currentTime || 0;
-    px.fillStyle = '#3A3F4A'; px.fillRect(bx, by, bw, barH);
-    if (dur) { px.fillStyle = C.mark; px.fillRect(bx, by, bw * cur / dur, barH); }
-    plHits.push({ x: bx, y: by - 14, w: bw, h: barH + 28, a: function (e) { if (pv.duration) { pv.currentTime = Math.max(0, Math.min(1, (e.clientX - bx) / bw)) * pv.duration; } } });
-    // 안내
-    px.font = '400 14px ' + F.b; px.fillStyle = '#B8BEC8'; px.textAlign = 'center';
-    var tip = PL.err ? '영상을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.' : (pv.readyState < 2 ? '영상 불러오는 중…' : '화면을 누르면 일시정지 · 다시 누르면 재생');
-    px.fillText(tip, vw / 2, by + barH + footH / 2);
+    var bh = 1.2 * u, d = pv.duration || 0;
+    ctx.fillStyle = 'rgba(255,255,255,0.25)'; ctx.fillRect(x, y + h - bh, w, bh);
+    if (d) { ctx.fillStyle = C.mark; ctx.fillRect(x, y + h - bh, w * (pv.currentTime || 0) / d, bh); }
+    return true;
   }
-  pc.addEventListener('click', function (e) {
-    for (var k = plHits.length - 1; k >= 0; k--) {
-      var h = plHits[k];
-      if (e.clientX >= h.x && e.clientX <= h.x + h.w && e.clientY >= h.y && e.clientY <= h.y + h.h) { h.a(e); return; }
-    }
-    closePlayer();
-  });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && PL.open) closePlayer(); });
 
   cv.addEventListener('click', function (e) {
     var x = e.clientX, y = e.clientY + (window.scrollY || 0);
@@ -718,7 +673,7 @@
       if (Date.now() >= OPEN_AT) { READY = true; if (S.note === lockNote()) S.note = ''; clearInterval(gateT); relayout(); }
     }, 15000);
   }
-  if (/[?&]cvdebug=1/.test(q)) window.__cv = { PL: PL, S: S, hits: function () { return hits; }, anchors: function () { return anchors; } };
+  if (/[?&]cvdebug=1/.test(q)) window.__cv = { PL: PL, pv: pv, S: S, hits: function () { return hits; }, anchors: function () { return anchors; } };
 
   /* 글꼴: 화면에 쓰는 글자로 필요한 글꼴 조각을 받아 온 뒤 다시 그림 */
   if (document.fonts && document.fonts.load) {
