@@ -284,11 +284,12 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--stamp);outline-offs
 /* ===== 내용 수정은 여기서 =====
    MAP_IMG: 오시는 길 이미지
    thumb: 게임 대표 이미지 (assets/game01.jpg …)
-   video: 플레이 영상 (assets/video/game01.mp4 …). 비워 두면 '영상 준비 중'으로 표시되고,
-          경로를 적으면 대표 이미지를 눌렀을 때 영상이 화면 가득 재생됩니다. */
+   video: 비워 두면 assets/video/game01.mp4 … 처럼 번호에 맞는 파일을 자동으로 찾습니다.
+          파일이 있으면 ▶ 재생 버튼, 없으면 '영상 준비 중'으로 표시됩니다.
+          (영상은 assets/video/ 폴더에 game01.mp4 ~ game08.mp4 이름으로 올리기만 하면 됩니다) */
 const MAP_IMG = "";  // 예: "assets/map.jpg"
 const GAMES = [
-  {title:"Chaser Run & Smash", team:"Build & Run", video:"", thumb:"assets/game01.jpg"},  // 예: video:"assets/video/game01.mp4"
+  {title:"Chaser Run & Smash", team:"Build & Run", video:"", thumb:"assets/game01.jpg"},
   {title:"JACK IS BACK", team:"콩나물", video:"", thumb:"assets/game02.jpg"},
   {title:"꼬치왔치", team:"노릇노릇스튜디오", video:"", thumb:"assets/game03.jpg"},
   {title:"파궐", team:"Oh My 갓", video:"", thumb:"assets/game04.jpg"},
@@ -312,15 +313,24 @@ document.getElementById('mapimg').innerHTML = MAP_IMG
   ? `<img src="${esc(MAP_IMG)}" alt="VS관 209호 오시는 길">`
   : `<div class="ph">오시는 길 이미지<br>준비 중입니다</div>`;
 
-document.getElementById('glist').innerHTML = GAMES.map((g,i)=>{
+
+const VIDEO_DIR = "assets/video/";
+GAMES.forEach((g,i)=>{ if(!g.video) g.video = VIDEO_DIR+'game'+String(i+1).padStart(2,'0')+'.mp4'; g.ready=false; });
+function renderGames(){ document.getElementById('glist').innerHTML = GAMES.map((g,i)=>{
   const no=String(i+1).padStart(2,'0');
   const pic = g.thumb ? `<img src="${esc(g.thumb)}" alt="${esc(g.title)} 대표 이미지" loading="lazy">` : `<div class="ph">대표 이미지<br>준비 중</div>`;
-  const shot = g.video
+  const shot = g.ready
     ? `<button type="button" class="shot" data-i="${i}" aria-label="${esc(g.title)} 플레이 영상 보기">${pic}<span class="playbtn" aria-hidden="true"></span><span class="vtag">▶ 영상</span></button>`
     : `<div class="shot">${pic}<span class="vtag wait">영상 준비 중</span></div>`;
   return `<article class="game"><div class="vid still"><span class="no">#${no}</span>${shot}</div>
     <div class="grow"><h3>${esc(g.title)}</h3><span class="team">${esc(g.team)}</span></div></article>`;
-}).join('');
+}).join(''); }
+renderGames();
+/* 영상 파일이 실제로 올라와 있는지 확인해서, 있는 게임만 재생 버튼을 켬 */
+Promise.all(GAMES.map(g=>fetch(g.video,{method:'HEAD',cache:'no-store'})
+  .then(r=>{ const t=(r.headers.get('content-type')||''); g.ready = r.ok && !/text\/html/i.test(t); })
+  .catch(()=>{ g.ready=false; })))
+  .then(()=>{ renderGames(); window.dispatchEvent(new Event('videos-checked')); });
 
 const stepsEl=document.getElementById('steps');
 let done=[];
@@ -391,7 +401,7 @@ const VOTE = { action: "https://docs.google.com/forms/d/e/1FAIpQLSfDkFzfFVF8Wi0y
   const tt=document.getElementById('plTitle'), tm=document.getElementById('plTeam'), msg=document.getElementById('plMsg');
   const x=document.getElementById('plClose'); let back=null;
   function open(i){
-    const g=GAMES[i]; if(!g||!g.video) return;
+    const g=GAMES[i]; if(!g||!g.ready) return;
     back=document.activeElement; tt.textContent=g.title; tm.textContent=g.team; msg.textContent='';
     v.poster=g.thumb||''; v.src=g.video; pl.hidden=false; document.body.classList.add('noscroll');
     x.focus(); const pr=v.play(); if(pr&&pr.catch) pr.catch(()=>{});

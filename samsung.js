@@ -374,9 +374,9 @@
         var w = tw(tag, s, 'm', 700) + 4 * u, th = s * 1.4 + 1.2 * u;
         ctx.fillStyle = C.ink; ctx.fillRect(CX, yy, w, th);
         T(tag, CX + 2 * u, yy + th / 2, s, 'm', 700, C.paper);
-        var vs = 3 * u, vlab = g.video ? '▶ 영상' : '영상 준비 중';
+        var vs = 3 * u, vlab = g.ready ? '▶ 영상' : '영상 준비 중';
         var vw = tw(vlab, vs, 'm', 700) + 4.4 * u, vh = vs * 1.4 + 1.6 * u;
-        if (g.video) {
+        if (g.ready) {
           var r = 8 * u, pcx = CX + CW / 2, pcy = yy + ih / 2;
           ctx.fillStyle = 'rgba(32,35,42,0.82)'; ctx.beginPath(); ctx.arc(pcx, pcy, r, 0, Math.PI * 2); ctx.fill();
           ctx.lineWidth = 0.7 * u; ctx.strokeStyle = '#FFFFFF'; ctx.stroke();
@@ -390,7 +390,7 @@
           T(vlab, CX + CW - vw / 2, yy + ih - vh / 2 + 0.25 * u, vs, 'm', 700, C.faint, 'center');
         }
       });
-      if (g.video) hits.push({ x: CX, y: yy, w: CW, h: ih, a: function () { openPlayer(i); } });
+      if (g.ready) hits.push({ x: CX, y: yy, w: CW, h: ih, a: function () { openPlayer(i); } });
       y += ih + 2.4 * u;
       var tmw = tw(g.team, 3.4 * u, 'm', 400);
       var tl = wrap(g.title, CW - tmw - 3 * u, 6.4 * u, 'd', 400), l = 6.4 * u * 1.2, y2 = y;
@@ -615,7 +615,7 @@
   var px = pc.getContext('2d');
   var plHits = [];
   function openPlayer(i) {
-    var g = GAMES[i]; if (!g || !g.video) return;
+    var g = GAMES[i]; if (!g || !g.ready) return;
     PL.open = true; PL.i = i; PL.err = false;
     pc.setAttribute('aria-label', g.title + ' 플레이 영상');
     pv.src = g.video;
@@ -703,6 +703,7 @@
   ta.addEventListener('input', function () { S.msg = ta.value; relayout(); });
   ta.addEventListener('focus', function () { S.focus = true; relayout(); });
   ta.addEventListener('blur', function () { S.focus = false; relayout(); });
+  window.addEventListener('videos-checked', function () { relayout(); });
   window.addEventListener('scroll', schedule, { passive: true });
   var lastW = 0;
   window.addEventListener('resize', function () {
